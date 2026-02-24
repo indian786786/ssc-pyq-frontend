@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSC PYQ Quiz</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #f5f5f5; }
+        .screen { display: none; min-height: 100vh; }
+        .screen.active { display: block; }
+        
+        /* Categories */ 
+        .cat-screen { background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; }
+        .cat-header { text-align: center; color: white; margin: 40px 0 30px; }
+        .cat-header h1 { font-size: 32px; margin-bottom: 10px; }
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; max-width: 800px; margin: 0 auto; }
+        .cat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .cat-card:hover { transform: translateY(-5px); }
+        .cat-icon { font-size: 40px; }
+        .cat-name { font-size: 16px; font-weight: 600; color: #333; margin-top: 10px; }
+        
+        /* Topics */
+        .top-screen { background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; margin-bottom: 20px; }
+        .top-header { text-align: center; color: white; margin-bottom: 30px; }
+        .top-list { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+        .top-card { background: white; border-radius: 10px; padding: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .top-card h3 { font-size: 18px; color: #333; }
+        .top-card span { font-size: 24px; color: #667eea; }
+        
+        /* Quiz */
+        .quiz-screen { background: #fff; }
+        .quiz-header { background: #fff; padding: 15px 20px; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; }
+        .timer-box { background: #fff3cd; padding: 8px 16px; border-radius: 6px; border: 1px solid #ffc107; }
+        .timer-value { font-size: 18px; font-weight: 700; color: #ff5722; }
+        .action-bar { background: #fff; padding: 12px 20px; border-bottom: 1px solid #e0e0e0; display: flex; gap: 10px; }
+        .action-btn { padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .btn-next { background: #2196F3; color: white; }
+        .btn-submit { background: #4CAF50; color: white; }
+        .marks-info { background: #f8f9fa; padding: 12px 20px; display: flex; justify-content: space-between; font-size: 14px; }
+        .question-container { padding: 20px; }
+        .question-text { font-size: 18px; line-height: 1.6; color: #333; margin: 20px 0; font-weight: 500; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-item { display: flex; padding: 16px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; background: white; }
+        .option-item:hover { border-color: #2196F3; background: #f8f9ff; }
+        .option-item.selected { border-color: #2196F3; background: #e3f2fd; }
+        .option-item.correct { border-color: #4CAF50; background: #e8f5e9; }
+        .option-item.wrong { border-color: #f44336; background: #ffebee; }
+        .option-radio { width: 20px; height: 20px; border: 2px solid #999; border-radius: 50%; margin-right: 12px; display: flex; align-items: center; justify-content: center; }
+        .option-item.selected .option-radio::after { content: ''; width: 10px; height: 10px; background: #2196F3; border-radius: 50%; }
+        .option-item.correct .option-radio::after { content: '✓'; color: #4CAF50; font-weight: bold; }
+        .option-item.wrong .option-radio::after { content: '✗'; color: #f44336; font-weight: bold; }
+        .explanation-box { display: none; margin-top: 20px; padding: 16px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 6px; }
+        .explanation-box.show { display: block; }
+        
+        /* Results */
+        .results-screen { background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; display: flex; align-items: center; justify-content: center; }
+        .results-card { background: white; border-radius: 16px; padding: 40px; max-width: 500px; text-align: center; }
+        .score-display { width: 160px; height: 160px; margin: 20px auto; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: 700; }
+        .restart-btn { padding: 16px 40px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="screen cat-screen active" id="catScreen">
+        <div class="cat-header"><h1>📚 SSC PYQ Quiz</h1><p>Select Category</p></div>
+        <div class="cat-grid" id="catGrid"></div>
+    </div>
+
+    <div class="screen top-screen" id="topScreen">
+        <button class="back-btn" onclick="showScreen('catScreen')">← Back</button>
+        <div class="top-header"><h2 id="catTitle"></h2></div>
+        <div class="top-list" id="topList"></div>
+    </div>
+
+    <div class="screen quiz-screen" id="quizScreen">
+        <div class="quiz-header">
+            <div id="topicName">Quiz</div>
+            <div class="timer-box"><div class="timer-value" id="timer">10:00</div></div>
+        </div>
+        <div class="action-bar">
+            <button class="action-btn btn-next" onclick="nextQ()">Save & Next</button>
+            <button class="action-btn btn-submit" onclick="submit()">Submit</button>
+        </div>
+        <div class="marks-info">
+            <span>Correct: <span style="color:#28a745;font-weight:600">+2.00</span></span>
+            <span>Negative: <span style="color:#dc3545;font-weight:600">-0.25</span></span>
+        </div>
+        <div class="question-container">
+            <div style="font-weight:600;margin-bottom:20px" id="qNum">Question 1/10</div>
+            <div class="question-text" id="qText"></div>
+            <div class="options-list" id="opts"></div>
+            <div class="explanation-box" id="expBox"><div id="expText"></div></div>
+        </div>
+    </div>
+
+    <div class="screen results-screen" id="resScreen">
+        <div class="results-card">
+            <h2>🎉 Complete!</h2>
+            <div class="score-display" id="scoreDisp">0/10</div>
+            <div id="resMsg" style="font-size:20px;color:#555;margin:20px 0"></div>
+            <button class="restart-btn" onclick="showScreen('catScreen')">Back to Categories</button>
+        </div>
+    </div>
+
+    <script>
+const config={Polity:{icon:"⚖️",topics:[{name:"Central Government",file:"questions/Polity/Central_Government.json"}]}};
+let qs=[],idx=0,score=0,sel=null,ans=false,time=600,timer;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function loadCats(){const g=document.getElementById('catGrid');Object.entries(config).forEach(([n,d])=>{const c=document.createElement('div');c.className='cat-card';c.innerHTML=`<div class="cat-icon">${d.icon}</div><div class="cat-name">${n}</div>`;c.onclick=()=>loadTopics(n,d);g.appendChild(c);});}
+
+function loadTopics(n,d){document.getElementById('catTitle').textContent=n;const l=document.getElementById('topList');l.innerHTML='';d.topics.forEach(t=>{const c=document.createElement('div');c.className='top-card';c.innerHTML=`<h3>${t.name}</h3><span>→</span>`;c.onclick=()=>startQuiz(t);l.appendChild(c);});showScreen('topScreen');}
+
+async function startQuiz(t){try{const r=await fetch(t.file);const d=await r.json();qs=shuffle(Array.isArray(d)?d:d.questions).slice(0,10);idx=0;score=0;document.getElementById('topicName').textContent=t.name;showScreen('quizScreen');time=600;startTimer();dispQ();}catch(e){alert('Error loading: '+e.message);}}
+
+function startTimer(){clearInterval(timer);timer=setInterval(()=>{time--;const m=Math.floor(time/60),s=time%60;document.getElementById('timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;if(time<=0){clearInterval(timer);submit();}},1000);}
+
+function dispQ(){const q=qs[idx];sel=null;ans=false;document.getElementById('qNum').textContent=`Question ${idx+1}/10`;document.getElementById('qText').textContent=q.question;document.getElementById('expBox').classList.remove('show');const o=document.getElementById('opts');o.innerHTML='';q.options.forEach((opt,i)=>{const d=document.createElement('div');d.className='option-item';d.innerHTML=`<div class="option-radio"></div><div>${opt}</div>`;d.onclick=()=>selectOpt(i,d);o.appendChild(d);});}
+
+function selectOpt(i,el){if(ans)return;sel=i;document.querySelectorAll('.option-item').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+
+function nextQ(){if(sel===null){alert('Select an answer');return;}if(!ans){checkAns();}else{idx++;if(idx>=qs.length){clearInterval(timer);showRes();}else{dispQ();}}}
+
+function checkAns(){ans=true;const q=qs[idx];document.querySelectorAll('.option-item').forEach((o,i)=>{if(i===q.correct)o.classList.add('correct');if(i===sel&&i!==q.correct)o.classList.add('wrong');});if(sel===q.correct)score++;document.getElementById('expText').textContent=q.explanation;document.getElementById('expBox').classList.add('show');}
+
+function submit(){if(confirm('Submit test?')){clearInterval(timer);showRes();}}
+
+function showRes(){document.getElementById('scoreDisp').textContent=`${score}/10`;const p=(score/10)*100;let msg='';if(p>=80)msg='🌟 Excellent!';else if(p>=60)msg='👍 Good job!';else if(p>=40)msg='📖 Keep practicing!';else msg='💪 Keep learning!';document.getElementById('resMsg').textContent=msg;showScreen('resScreen');}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+window.Telegram?.WebApp?.ready();loadCats();
+    </script>
+</body>
+</html>
